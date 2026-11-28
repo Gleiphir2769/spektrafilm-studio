@@ -1,24 +1,37 @@
 # Spektrafilm Studio
 
-Spektrafilm Studio is a browser-based darkroom for spectral film simulation. Upload a camera RAW, JPEG, PNG, or TIFF. Select a film and print material, adjust the simulation, and export a full-size JPEG, PNG, or 16-bit TIFF.
+[简体中文](README.zh-CN.md) · English
 
-The browser handles editing controls, zoom and pan, and full-screen before/after comparison. A Go HTTP service embeds the web client, manages temporary uploads and render jobs, and delegates decoding and rendering to Rust workers. Preview runs in FP32 on CUDA, wgpu, or CPU. Full-size export runs in FP64 on CUDA or CPU. English is the initial interface language, and Simplified Chinese is available in the language menu.
+Spektrafilm Studio is a browser-based darkroom for spectral film simulation. Choose a film and print material, adjust exposure and darkroom effects, and compare the result with the original.
+
+## Features
+
+- Import camera RAW, JPEG, PNG, or TIFF. Choose from 31 film, paper, and motion-picture print profiles, or skip the print step and scan the film directly.
+- Zoom and pan the preview, switch to full-screen before/after comparison, and follow render progress or cancel a job.
+- Save the preview or export a full-size JPEG, PNG, or 16-bit TIFF. JPEG is the default export format.
+- Switch between English and Simplified Chinese in the web interface. English is the default.
+
+The Go HTTP server serves the web app, manages uploads and render jobs, and calls Rust workers for decoding and rendering. Preview uses FP32 on CUDA, wgpu, or CPU. Full-size export uses FP64 on CUDA or CPU.
 
 ## Run with Docker
 
-On a Linux/amd64 Docker host with NVIDIA GPU support, build and start the service from this checkout:
+The Compose configuration builds a Linux/amd64 image and requests one NVIDIA GPU. From the repository root, run:
 
 ```sh
 docker compose up -d --build
 ```
 
-Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) on the server or use the server's address from another device. See the [Docker guide](docs/docker.md) for port settings, offline deployment, and CPU-only operation.
+Open [http://127.0.0.1:8787/](http://127.0.0.1:8787/) on the host or use the host's address from another device. Compose publishes port 8787 on all host interfaces by default. The [Docker guide](docs/docker.md) covers port settings, offline deployment, and CPU-only operation.
 
 ## Run on Windows
 
-Extract the Windows server package and start `spektrafilm-studio.exe`. Open the printed URL in your browser. The default address is `127.0.0.1:8787`. Use `-listen 192.168.1.20:8787` to bind a LAN address, or `-listen "[::]:8787"` to bind the IPv6 wildcard address. Keep both Rust workers and the `data` directory alongside the server.
+Extract the Windows x64 server package and start `spektrafilm-studio.exe`. Open the printed URL in your browser. Keep `spektrafilm.exe`, `spektrafilm-f64.exe`, and the `data` directory alongside the server executable. Follow the source build steps below if you are building your own copy.
 
-Studio accepts uploads and render requests from anyone who can reach the service. For restricted access, use an SSH tunnel or an authenticating reverse proxy. Uploads are temporary, limited to 512 MiB each, and expire after 24 hours of inactivity. The server processes one render at a time.
+The native server listens on `127.0.0.1:8787` by default. Use `-listen 192.168.1.20:8787` with your LAN address, or `-listen "[::]:8787"` to bind the IPv6 wildcard address. For native CUDA, install a compatible NVIDIA driver and place the CUDA 12 NVRTC libraries beside the workers. See the [renderer notes](docs/renderer.md) for the library names.
+
+## Access and uploads
+
+Anyone who can reach the service can upload images and start renders. Use an SSH tunnel or an authenticating reverse proxy for restricted access. The server runs one render at a time. Uploaded images are temporary, with a 512 MiB limit per image and a 24-hour inactivity expiry.
 
 ## Build from source
 
@@ -31,7 +44,7 @@ go -C studio build -o ../target/release/spektrafilm-studio.exe .
 .\target\release\spektrafilm-studio.exe -data data
 ```
 
-On Linux, install the OpenBLAS development package, add `spektrafilm-gpu/system-openblas` to each Rust build's features, and omit the `.exe` suffix. See the [renderer notes](docs/renderer.md) for CUDA setup and verification.
+On Linux, install the OpenBLAS development package, add `spektrafilm-gpu/system-openblas` to each Rust build's features, and omit the `.exe` suffix. The [renderer notes](docs/renderer.md) also cover Go and Rust tests and CUDA output verification.
 
 ## Source and credits
 
