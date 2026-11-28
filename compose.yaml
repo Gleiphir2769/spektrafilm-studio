@@ -1,0 +1,16 @@
+services:
+  studio:
+    image: spektrafilm-studio:cuda12
+    build: .
+    platform: linux/amd64
+    init: true
+    restart: unless-stopped
+    ports:
+      - "${STUDIO_PORT:-8787}:8787"
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              count: 1
+              capabilities: [gpu]

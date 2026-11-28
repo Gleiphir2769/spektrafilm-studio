@@ -1,0 +1,10 @@
+**
+!Cargo.toml
+!Cargo.lock
+!LICENSE
+!crates/
+!crates/**
+!data/
+!data/**
+!studio/
+!studio/**
