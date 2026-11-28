@@ -1,0 +1,137 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Spektrafilm Studio</title>
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+    <link rel="stylesheet" href="studio.css" />
+    <script type="module" src="studio.js"></script>
+  </head>
+  <body>
+    <header>
+      <div class="brand"><img src="favicon.png" width="15" height="15" alt="" /> Spektrafilm <span>Studio</span></div>
+      <div class="header-actions">
+        <button id="language" data-i18n="language" data-i18n-title="languageHint" data-i18n-label="languageHint">简体中文</button>
+        <label class="open"><span data-i18n="open">Open image</span><input id="file" type="file" /></label>
+      </div>
+    </header>
+    <main>
+      <section class="workspace">
+        <div class="bar">
+          <strong id="filename">Preview</strong>
+          <fieldset id="viewTools" disabled data-i18n-label="zoom">
+            <button id="smaller" data-i18n-label="smaller" data-i18n-title="smaller">−</button><output id="scale">—</output>
+            <button id="larger" data-i18n-label="larger" data-i18n-title="larger">+</button>
+            <button id="actual" data-i18n-title="actual" data-i18n-label="actual">100%</button>
+            <button id="fit" data-i18n-title="fitHint" data-i18n="fit">Fit</button>
+          </fieldset>
+        </div>
+        <div id="canvas" tabindex="0" role="region" data-i18n-label="canvas">
+          <div id="empty">
+            <b data-i18n="empty">Open a photograph</b>
+            <p data-i18n="drop">Choose a RAW, TIFF, PNG or JPEG, or drop it here.</p>
+          </div>
+          <img draggable="false" id="photo" hidden alt="Film simulation preview" data-i18n-alt="photo" />
+        </div>
+        <footer>
+          <div class="render-status">
+            <span id="status" role="status">Ready</span>
+            <div id="busy" hidden>
+              <progress data-i18n-label="busy"></progress><span id="elapsed"></span>
+            </div>
+          </div>
+          <div class="photo-actions">
+            <button hidden id="cancel" data-i18n="cancel">Cancel</button>
+            <button disabled id="compare" data-i18n="compare">Before / After</button>
+            <button disabled id="save" data-i18n-title="saveHint" data-i18n="save">Save preview</button>
+            <button disabled class="primary" id="export" data-i18n-title="exportHint" data-i18n="export">Export full resolution</button>
+          </div>
+        </footer>
+      </section>
+      <aside>
+        <h1 data-i18n="darkroom">Darkroom</h1>
+        <fieldset>
+          <legend data-i18n="materials">Film &amp; print</legend>
+          <label for="film"><span data-i18n="film">Film stock</span></label>
+          <select id="film" aria-describedby="film-help"></select>
+          <p class="hint" id="film-help"></p>
+          <label for="paper"><span data-i18n="paper">Print paper or film</span></label>
+          <select id="paper" aria-describedby="paper-help"></select>
+          <p class="hint" id="paper-help"></p>
+          <label class="check"><input type="checkbox" id="direct" aria-describedby="direct-help" /><span data-i18n="direct">Scan film directly</span></label>
+          <p class="hint" id="direct-help" data-i18n="directHelp">Skip the print step to see the film scan. Turn this off to see how the selected paper or print film changes the picture.</p>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="exposure">Exposure</legend>
+          <label class="slider"><span data-i18n="ev">Exposure compensation</span> <output id="evText">0 EV</output>
+            <input id="ev" type="range" min="-4" max="4" step=".1" value="0" aria-describedby="ev-help" />
+          </label>
+          <p class="hint" id="ev-help" data-i18n="evHelp">Changes the light reaching the simulated film. +1 EV doubles the exposure and −1 EV halves it.</p>
+          <label class="check"><input type="checkbox" id="auto" checked aria-describedby="auto-help" /><span data-i18n="auto">Auto exposure</span></label>
+          <p class="hint" id="auto-help" data-i18n="autoHelp">Let Studio choose a starting exposure from the photo’s brightness. Use compensation to adjust from there.</p>
+        </fieldset>
+        <fieldset>
+          <legend data-i18n="effects">Film effects</legend>
+          <label class="check"><input type="checkbox" id="grain" checked aria-describedby="grain-help" /><span data-i18n="grain">Grain</span></label>
+          <p class="hint" id="grain-help" data-i18n="grainHelp">Adds the fine, irregular texture of film. Turn it off for smoother areas such as skies and skin.</p>
+          <label class="check"><input type="checkbox" id="halation" checked aria-describedby="halation-help" /><span data-i18n="halation">Halation</span></label>
+          <p class="hint" id="halation-help" data-i18n="halationHelp">Lets light spread around very bright edges. Look at a lamp or a bright window against a dark background.</p>
+          <label class="check"><input type="checkbox" id="dir" checked aria-describedby="dir-help" /><span data-i18n="dir">DIR couplers</span></label>
+          <p class="hint" id="dir-help" data-i18n="dirHelp">Simulates how developing one area affects nearby film layers. Compare color boundaries and fine edges to see the change in contrast.</p>
+          <label class="check"><input type="checkbox" id="glare" checked aria-describedby="glare-help" /><span data-i18n="glare">Print glare</span></label>
+          <p class="hint" id="glare-help" data-i18n="glareHelp">Adds light scattered by the print, which can lift deep shadows and soften contrast. Inspect the darkest parts of the print.</p>
+        </fieldset>
+        <details>
+          <summary data-i18n="advanced">Advanced parameters</summary>
+          <label for="params"><span data-i18n="params">Custom settings (JSON)</span></label>
+          <textarea id="params" spellcheck="false" rows="5" aria-describedby="params-help" placeholder='{"scanner":{"lens_blur":0.2}}'></textarea>
+          <p class="hint" id="params-help" data-i18n="paramsHelp">Leave this blank to use the controls above. A JSON object overrides the matching settings for preview and export.</p>
+        </details>
+        <fieldset>
+          <legend data-i18n="render">Render</legend>
+          <label for="preview"><span data-i18n="previewEngine">Preview engine</span></label>
+          <select id="preview" aria-describedby="preview-help">
+            <option value="cuda" data-i18n="cudaPreview">NVIDIA CUDA · FP32</option>
+            <option value="wgpu" data-i18n="wgpu">GPU · wgpu (FP32)</option>
+            <option value="cpu" data-i18n="cpuPreview">CPU · FP32</option>
+          </select>
+          <p class="hint" id="preview-help"></p>
+          <label for="engine"><span data-i18n="exportEngine">Export engine</span></label>
+          <select id="engine" aria-describedby="engine-help">
+            <option value="cuda" data-i18n="cudaExport">NVIDIA CUDA · FP64</option>
+            <option value="cpu" data-i18n="cpuExport">CPU · reference FP64</option>
+          </select>
+          <p class="hint" id="engine-help"></p>
+          <label for="format"><span data-i18n="format">Export format</span></label>
+          <select id="format" aria-describedby="format-help">
+            <option value="jpg" selected data-i18n="jpg">JPEG · 8-bit</option>
+            <option value="tiff" data-i18n="tiff">TIFF · 16-bit</option>
+            <option value="png" data-i18n="png">PNG · 8-bit</option>
+          </select>
+          <p class="hint" id="format-help"></p>
+        </fieldset>
+      </aside>
+    </main>
+    <dialog id="comparison" data-i18n-label="compare">
+      <div class="comparison-bar">
+        <strong data-i18n="compare">Before / After</strong>
+        <button id="closeCompare" autofocus data-i18n="closeCompare">Close comparison</button>
+      </div>
+      <div class="comparison-images">
+        <figure>
+          <figcaption data-i18n="before">Before</figcaption>
+          <div class="comparison-photo">
+            <p id="beforeStatus" role="status" hidden></p>
+            <img id="beforePhoto" data-i18n-alt="before" hidden />
+          </div>
+        </figure>
+        <figure>
+          <figcaption data-i18n="after">After</figcaption>
+          <div class="comparison-photo"><img id="afterPhoto" data-i18n-alt="after" /></div>
+        </figure>
+      </div>
+    </dialog>
+  </body>
+</html>
